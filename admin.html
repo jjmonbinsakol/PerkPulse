@@ -1,1 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>PerkPulse Admin</title>
+  <link rel="manifest" href="/manifest-admin.json" />
+  <style>
+    :root{
+      --bg:#0b1220; --bg2:#101a2e; --card:#16223b; --card2:#1e2c48;
+      --text:#e8eefc; --muted:#9fb0cc; --line:#2a3a58;
+      --brand:#3b82f6; --brand2:#60a5fa; --ok:#22c55e; --warn:#f59e0b;
+      --err:#ef4444; --radius:14px; --shadow:0 8px 24px rgba(0,0,0,.4);
+      --font:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+    a{color:var(--brand2);text-decoration:none}
+    button{font-family:inherit;cursor:pointer}
+    input,textarea,select{font-family:inherit}
+    .hidden{display:none !important}
+    .row{display:flex;gap:10px;align-items:center}
+    .row.wrap{flex-wrap:wrap}
+    .spacer{flex:1}
+    .muted{color:var(--muted);font-size:13px}
+    .center{text-align:center}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+    .card h2{margin:0 0 10px;font-size:17px}
+    .card h3{margin:0 0 8px;font-size:14px}
+    .pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--card2);color:var(--muted);font-size:12px}
+    .pill.public{background:#1e3a5f;color:#93c5fd}
+    .pill.members{background:#3b2a5f;color:#c4b5fd}
+    .pill.ok{background:#12351f;color:#86efac}
+    .pill.err{background:#3a1414;color:#fca5a5}
+    .pill.warn{background:#3a2d0e;color:#fcd34d}
+    .btn{background:var(--brand);color:#fff;border:0;padding:10px 14px;border-radius:11px;font-weight:600;font-size:14px;transition:.15s}
+    .btn:hover{filter:brightness(1.08)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+    .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+    .btn.danger{background:var(--err)}
+    .btn.small{padding:7px 11px;font-size:12.5px;border-radius:9px}
+    .btn.full{width:100%}
+    .input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:11px;font-size:14px;outline:none}
+    .input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+    label.field{display:block;margin-bottom:12px}
+    label.field > span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .err-text{color:var(--err);font-size:13px;margin-top:6px}
+    .ok-text{color:var(--ok);font-size:13px;margin-top:6px}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#20304d;border:1px solid var(--line);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:9999;max-width:90%;font-size:14px}
+    .toast.error{border-color:var(--err)}
+    .toast.ok{border-color:var(--ok)}
+    .header{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .header .wrap{display:flex;align-items:center;gap:10px;padding:10px 16px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+    .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),#8b5cf6);display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+    .layout{display:flex;min-height:calc(100vh - 52px)}
+    .nav{width:220px;flex:0 0 220px;border-right:1px solid var(--line);padding:14px 10px;background:var(--bg2)}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:4px}
+    .nav-item:hover{background:var(--card2);color:var(--text)}
+    .nav-item.active{background:var(--brand);color:#fff}
+    .nav-item .ico{width:18px;text-align:center}
+    .content{flex:1;padding:18px;min-width:0}
+    .drawer-btn{display:none}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .stat{background:var(--card2);border-radius:12px;padding:14px}
+    .stat .num{font-size:24px;font-weight:800}
+    .stat .lbl{font-size:12px;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:13.5px}
+    th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+    th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+    tr.rowhover:hover{background:var(--card2)}
+    .tbl-wrap{overflow:auto;border-radius:12px;border:1px solid var(--line)}
+    .flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .section-title{font-size:14px;font-weight:700;margin:16px 0 8px}
+    .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+    .kv:last-child{border-bottom:0}
+    .kv .k{color:var(--muted)}
+    .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .8s linear infinite;vertical-align:middle;margin-right:8px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .checkbox-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+    .checkbox-row input{margin-top:2px;width:17px;height:17px;accent-color:var(--brand)}
+    .drawer{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5)}
+    .drawer-panel{position:absolute;left:0;top:0;bottom:0;width:240px;background:var(--bg2);border-right:1px solid var(--line);padding:14px 10px;overflow:auto}
+    .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:grid;place-items:center;padding:16px}
+    .modal{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:640px;max-height:90vh;overflow:auto;padding:18px}
+    .modal h2{margin:0 0 12px}
+    .list-item{border-bottom:1px solid var(--line);padding:10px 0}
+    .list-item:last-child{border-bottom:0}
+    .img-thumb{width:100%;max-height:140px;object-fit:cover;border-radius:9px;margin-bottom:8px}
+    .field-row{display:grid;grid-template-columns:1.2fr .8fr .8fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+    @media(max-width:820px){
+      .nav{display:none}
+      .drawer-btn{display:inline-block}
+      .content{padding:12px}
+      .field-row{grid-template-columns:1fr 1fr;gap:6px}
+    }
+    .code-area{font-family:ui-monospace,monospace;font-size:13px;min-height:220px}
+    .tag{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--card2);font-size:11px;color:var(--muted);margin-right:4px}
+    #qrScanVideo{width:100%;max-width:360px;border-radius:12px;background:#000}
+  </style>
+</head>
+<body>
 
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <div class="wrap">
+    <button class="btn small ghost drawer-btn" id="btnDrawer">☰</button>
+    <div class="brand">
+      <div class="logo">P</div>
+      <span id="shopNameHeader">PerkPulse</span>
+      <span class="pill" id="rolePill" style="margin-left:6px">—</span>
+    </div>
+    <div class="spacer"></div>
+    <div id="headerRight" class="row"></div>
+  </div>
+</header>
+
+<!-- ============ LOGIN / NO ACCESS ============ -->
+<main id="authRoot" class="content" style="max-width:520px;margin:0 auto">
+  <section id="viewLogin">
+    <div class="card" style="margin-top:32px">
+      <h2>Admin login</h2>
+      <p class="muted">Staff only. Email OTP — no password.</p>
+      <label class="field">
+        <span>Email</span>
+        <input class="input" id="loginEmail" type="email" autocomplete="email" placeholder="staff@example.com" />
+      </label>
+      <button class="btn full" id="btnLoginSend">Send code</button>
+      <p class="err-text hidden" id="loginErr"></p>
+
+      <div id="loginOtpBox" class="hidden" style="margin-top:14px">
+        <label class="field">
+          <span>6-digit code</span>
+          <input class="input" id="loginOtp" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:6px;text-align:center;font-size:19px" />
+        </label>
+        <button class="btn full" id="btnLoginVerify">Verify</button>
+        <p class="err-text hidden" id="loginOtpErr"></p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost" id="btnLoginResend" disabled>Resend (60s)</button>
+          <div class="spacer"></div>
+          <button class="btn ghost" id="btnLoginBack">Change email</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewNoAccess" class="hidden">
+    <div class="card" style="margin-top:32px;text-align:center">
+      <h2>No access</h2>
+      <p class="muted">This account is not on the staff list. Ask the admin to add you in Supabase.</p>
+      <button class="btn" id="btnNoAccessLogout">Logout</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appRoot" class="layout hidden">
+  <nav class="nav" id="navRail"></nav>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- ============ MODAL HOST / DRAWER / TOAST ============ -->
+<div id="modalHost"></div>
+<div id="drawerHost" class="hidden"></div>
+<div id="toastHost"></div>
+
+<!-- ============ SUPABASE + APP ============ -->
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+/* ---------------- CONFIG ---------------- */
+const SUPABASE_URL      = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+
+/* ---------------- HELPERS ---------------- */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const show = el => el && el.classList.remove("hidden");
+const hide = el => el && el.classList.add("hidden");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg, kind=""){ const h=$("#toastHost"); const el=document.createElement("div"); el.className="toast "+kind; el.textContent=msg; h.appendChild(el); setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .3s";},2600); setTimeout(()=>el.remove(),3000); }
+function setErr(el,msg){ if(!el) return; if(msg){el.textContent=msg;show(el);}else{el.textContent="";hide(el);} }
+function fmtDate(s){ try{ return new Date(s).toLocaleString(); }catch{ return s; } }
+function fmtMoney(n){ return "₱"+Number(n||0).toLocaleString(); }
+function fmtShort(s){ if(!s) return ""; try{ return new Date(s).toLocaleDateString(); }catch{ return s; } }
+function downloadCSV(filename, rows){
+  const csv = rows.map(r=>r.map(v=>{
+    const s = v==null?"":String(v);
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function copyText(t){ navigator.clipboard?.writeText(t).then(()=>toast("Copied","ok")).catch(()=>toast("Copy failed","error")); }
+
+/* ---------------- STATE ---------------- */
+const state = {
+  session: null,
+  staff: null,          // { role: 'admin'|'cashier', ... }
+  settings: null,
+  view: "dashboard",
+  customersPage: 0,
+  customersSearch: "",
+  customersSelected: new Set(),
+  customersRows: [],
+  customersTotal: 0,
+  formFields: [],
+  modalClose: null,
+  qrScanner: null,
+  qrScanTarget: null
+};
+
+const isAdmin = () => state.staff?.role === "admin";
+
+/* =========================================================================
+   AUTH
+   ========================================================================= */
+function resetLoginUI(){
+  hide($("#loginOtpBox")); setErr($("#loginErr"),""); setErr($("#loginOtpErr"),"");
+  $("#btnLoginSend").disabled=false; $("#btnLoginSend").textContent="Send code";
+  $("#loginEmail").disabled = false;
+}
+async function sendLoginOtp(){
+  const email = ($("#loginEmail").value||"").trim().toLowerCase();
+  setErr($("#loginErr"),"");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setErr($("#loginErr"),"Enter a valid email."); return; }
+  $("#btnLoginSend").disabled=true; $("#btnLoginSend").innerHTML=`<span class="spinner"></span>Sending…`;
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:false } });
+  $("#btnLoginSend").disabled=false; $("#btnLoginSend").textContent="Send code";
+  if(error){ setErr($("#loginErr"), error.message||"Could not send code."); return; }
+  $("#loginEmail").disabled = true;
+  show($("#loginOtpBox"));
+  startResend();
+}
+function startResend(){
+  const b=$("#btnLoginResend"); let n=60; b.disabled=true; b.textContent=`Resend (${n}s)`;
+  const t=setInterval(()=>{ n--; if(n<=0){clearInterval(t);b.disabled=false;b.textContent="Resend code";} else b.textContent=`Resend (${n}s)`; },1000);
+}
+async function verifyLoginOtp(){
+  const email=($("#loginEmail").value||"").trim().toLowerCase();
+  const token=($("#loginOtp").value||"").trim();
+  setErr($("#loginOtpErr"),"");
+  if(!/^\d{6}$/.test(token)){ setErr($("#loginOtpErr"),"Enter the 6-digit code."); return; }
+  $("#btnLoginVerify").disabled=true; $("#btnLoginVerify").innerHTML=`<span class="spinner"></span>Verifying…`;
+  const { data, error } = await sb.auth.verifyOtp({ email, token, type:"email" });
+  $("#btnLoginVerify").disabled=false; $("#btnLoginVerify").textContent="Verify";
+  if(error){ setErr($("#loginOtpErr"), error.message||"Invalid code."); return; }
+  state.session = data.session;
+  await afterLogin();
+}
+async function resendLoginOtp(){
+  const email=($("#loginEmail").value||"").trim().toLowerCase();
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:false } });
+  if(error){ toast(error.message,"error"); return; }
+  toast("Code resent.","ok"); startResend();
+}
+async function doLogout(){
+  try{ await sb.auth.signOut(); }catch{}
+  state.session=null; state.staff=null; state.customersSelected.clear();
+  hide($("#appRoot")); show($("#authRoot")); show($("#viewLogin")); hide($("#viewNoAccess"));
+  resetLoginUI(); renderHeader();
+}
+
+/* =========================================================================
+   STAFF LOOKUP + ROLE GUARD
+   ========================================================================= */
+async function loadStaff(){
+  if(!state.session) return null;
+  const email = state.session.user.email;
+  const { data, error } = await sb.from("staff").select("*").eq("email", email).maybeSingle();
+  if(error || !data){ state.staff = null; return null; }
+  // must be active
+  if(data.active === false || data.disabled_at){ state.staff=null; return null; }
+  state.staff = data;
+  return data;
+}
+
+async function afterLogin(){
+  await loadSettings();
+  const staff = await loadStaff();
+  if(!staff){
+    hide($("#appRoot")); show($("#authRoot")); hide($("#viewLogin")); show($("#viewNoAccess"));
+    renderHeader(); return;
+  }
+  hide($("#authRoot")); show($("#appRoot"));
+  buildNav();
+  renderHeader();
+  await go("dashboard");
+}
+
+/* =========================================================================
+   HEADER + NAV
+   ========================================================================= */
+function renderHeader(){
+  const right = $("#headerRight");
+  right.innerHTML = "";
+  if(state.session){
+    const who = document.createElement("span");
+    who.className = "pill";
+    who.textContent = `${state.session.user.email} · ${state.staff?.role || "—"}`;
+    right.appendChild(who);
+    const b = document.createElement("button");
+    b.className = "btn small ghost"; b.textContent="Logout"; b.onclick=doLogout;
+    right.appendChild(b);
+  }
+  $("#rolePill").textContent = state.staff?.role || "—";
+}
+
+function buildNav(){
+  const nav = $("#navRail");
+  const items = [
+    { key:"dashboard", ico:"📊", label:"Dashboard", roles:["admin","cashier"] },
+    { key:"scan", ico:"📷", label:"Scan QR", roles:["admin","cashier"] },
+    { key:"customers", ico:"👥", label:"Customers", roles:["admin","cashier"] },
+    { key:"promos", ico:"🏷️", label:"Promos", roles:["admin"] },
+    { key:"announcements", ico:"📣", label:"Announcements", roles:["admin"] },
+    { key:"notify", ico:"🔔", label:"Notify (push)", roles:["admin"] },
+    { key:"emailblast", ico:"✉️", label:"Email blast", roles:["admin"] },
+    { key:"forms", ico:"🧩", label:"Form builder", roles:["admin"] },
+    { key:"legal", ico:"📜", label:"Terms & Privacy", roles:["admin"] },
+    { key:"settings", ico:"⚙️", label:"Settings", roles:["admin"] },
+    { key:"audit", ico:"🧾", label:"Audit log", roles:["admin"] },
+  ];
+  nav.innerHTML = items.filter(i=>i.roles.includes(state.staff.role))
+    .map(i=>`<div class="nav-item" data-nav="${i.key}"><span class="ico">${i.ico}</span>${i.label}</div>`).join("");
+  $$(".nav-item", nav).forEach(el=>{
+    el.onclick = () => { go(el.dataset.nav); closeDrawer(); };
+  });
+}
+
+function setActiveNav(key){
+  $$(".nav-item").forEach(el=>el.classList.toggle("active", el.dataset.nav===key));
+}
+
+function openDrawer(){
+  const host = $("#drawerHost");
+  host.innerHTML = `<div class="drawer"><div class="drawer-panel" id="drawerPanel"></div></div>`;
+  $("#drawerPanel").innerHTML = $("#navRail").innerHTML;
+  $$("#drawerPanel .nav-item").forEach(el=>{
+    el.onclick = () => { go(el.dataset.nav); closeDrawer(); };
+  });
+  host.onclick = e => { if(e.target === host.querySelector(".drawer")) closeDrawer(); };
+  show(host);
+}
+function closeDrawer(){ hide($("#drawerHost")); $("#drawerHost").innerHTML=""; }
+
+/* =========================================================================
+   LOADERS
+   ========================================================================= */
+async function loadSettings(){
+  const { data } = await sb.from("settings").select("*").eq("id",1).maybeSingle();
+  if(data) state.settings = data;
+  if(state.settings?.shop_name){ $("#shopNameHeader").textContent = state.settings.shop_name; }
+  document.title = (state.settings?.shop_name || "PerkPulse") + " — Admin";
+}
+async function loadFormFields(){
+  const { data } = await sb.from("form_fields").select("*").order("sort_order",{ascending:true});
+  state.formFields = data || [];
+}
+
+/* =========================================================================
+   ROUTER (go)
+   ========================================================================= */
+async function go(view){
+  state.view = view;
+  setActiveNav(view);
+  const c = $("#content");
+  c.innerHTML = `<p class="muted">Loading…</p>`;
+  try{
+    switch(view){
+      case "dashboard":     return await renderDashboard(c);
+      case "scan":          return await renderScan(c);
+      case "customers":     return await renderCustomers(c);
+      case "promos":        return await renderPromos(c);
+      case "announcements": return await renderAnnouncements(c);
+      case "notify":        return await renderNotify(c);
+      case "emailblast":    return await renderEmailBlast(c);
+      case "forms":         return await renderFormBuilder(c);
+      case "legal":         return await renderLegal(c);
+      case "settings":      return await renderSettings(c);
+      case "audit":         return await renderAudit(c);
+      default: c.innerHTML = `<p class="muted">Unknown view.</p>`;
+    }
+  }catch(e){
+    c.innerHTML = `<div class="card"><p class="err-text">Error: ${esc(e.message||e)}</p></div>`;
+  }
+}
+
+/* =========================================================================
+   DASHBOARD
+   ========================================================================= */
+async function renderDashboard(c){
+  const [cust, points, recent, emailsToday] = await Promise.all([
+    sb.from("customers").select("*",{count:"exact",head:true}),
+    sb.from("loyalty_transactions").select("points").gte("points",0),
+    sb.from("loyalty_transactions").select("*, customers(full_name,email)").order("created_at",{ascending:false}).limit(8),
+    sb.from("campaigns").select("sent_at").gte("sent_at", new Date(new Date().setHours(0,0,0,0)).toISOString())
+  ]);
+  const totalPoints = (points.data||[]).reduce((a,x)=>a+(x.points||0),0);
+  c.innerHTML = `
+    <h1 style="margin:0 0 14px;font-size:20px">Dashboard</h1>
+    <div class="grid">
+      <div class="stat"><div class="num">${cust.count||0}</div><div class="lbl">Customers</div></div>
+      <div class="stat"><div class="num">${totalPoints}</div><div class="lbl">Points issued (all-time)</div></div>
+      <div class="stat"><div class="num">${(recent.data||[]).length}</div><div class="lbl">Recent scans</div></div>
+      <div class="stat"><div class="num">${(emailsToday.data||[]).length}</div><div class="lbl">Emails sent today</div></div>
+    </div>
+    <div class="card">
+      <h2>Recent transactions</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>When</th><th>Customer</th><th>Points</th><th>Purchase</th><th>Note</th></tr></thead>
+        <tbody>${
+          (recent.data||[]).map(t=>`
+            <tr class="rowhover">
+              <td>${fmtShort(t.created_at)}</td>
+              <td>${esc(t.customers?.full_name || t.customers?.email || "—")}</td>
+              <td>${t.points>=0?"+":""}${t.points}</td>
+              <td>${t.purchase_amount?fmtMoney(t.purchase_amount):"—"}</td>
+              <td class="muted">${esc(t.note||"")}</td>
+            </tr>`).join("") || `<tr><td colspan="5" class="muted">No transactions yet.</td></tr>`
+        }</tbody>
+      </table></div>
+    </div>`;
+}
+
+/* =========================================================================
+   SCAN QR (earn / redeem)
+   ========================================================================= */
+async function renderScan(c){
+  c.innerHTML = `
+    <h1 style="margin:0 0 14px;font-size:20px">Scan QR</h1>
+    <div class="card">
+      <div class="row wrap">
+        <button class="btn" id="btnStartScan">Start camera</button>
+        <button class="btn secondary" id="btnStopScan">Stop</button>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="btnManualLookup">Look up customer by email</button>
+      </div>
+      <div id="scanArea" style="margin-top:12px">
+        <video id="qrScanVideo" class="hidden" playsinline muted></video>
+        <p class="muted" id="scanHint">Point the camera at the customer's loyalty QR.</p>
+        <p class="err-text hidden" id="scanErr"></p>
+      </div>
+    </div>
+
+    <div class="card" id="scanResultCard" hidden>
+      <h2>Customer</h2>
+      <div id="scanResult"></div>
+      <div class="section-title">Transaction</div>
+      <label class="field">
+        <span>Type</span>
+        <select class="input" id="txType">
+          <option value="earn">Earn (purchase amount)</option>
+          <option value="redeem">Redeem (points)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span id="txAmountLabel">Purchase amount (₱)</span>
+        <input class="input" id="txAmount" type="number" min="0" step="0.01" />
+      </label>
+      <label class="field">
+        <span>Note (optional)</span>
+        <input class="input" id="txNote" placeholder="e.g. receipt #1234" />
+      </label>
+      <button class="btn full" id="btnSubmitTx">Submit</button>
+      <p class="err-text hidden" id="txErr"></p>
+    </div>
+  `;
+
+  let currentCustomer = null;
+  let currentToken = null;
+
+  $("#btnStartScan").onclick = async () => {
+    setErr($("#scanErr"),"");
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" } });
+      const video = $("#qrScanVideo");
+      video.srcObject = stream; show(video); await video.play();
+      if("BarcodeDetector" in window){
+        const det = new BarcodeDetector({ formats:["qr_code"] });
+        state.qrScanner = { stream, det, stop:false };
+        const loop = async () => {
+          if(!state.qrScanner || state.qrScanner.stop) return;
+          try{
+            const codes = await det.detect(video);
+            if(codes.length){
+              const raw = codes[0].rawValue;
+              await handleQr(raw);
+              stopScan();
+              return;
+            }
+          }catch{}
+          requestAnimationFrame(loop);
+        };
+        loop();
+      } else {
+        $("#scanHint").textContent = "This browser can't decode QR. Use manual lookup.";
+      }
+    }catch(e){
+      setErr($("#scanErr"), "Camera error: "+(e.message||e));
+    }
+  };
+  function stopScan(){
+    if(state.qrScanner){
+      state.qrScanner.stop = true;
+      try{ state.qrScanner.stream.getTracks().forEach(t=>t.stop()); }catch{}
+      state.qrScanner = null;
+    }
+    const v=$("#qrScanVideo"); if(v){ v.srcObject=null; hide(v); }
+  }
+  $("#btnStopScan").onclick = stopScan;
+
+  $("#btnManualLookup").onclick = () => {
+    const email = prompt("Customer email:");
+    if(!email) return;
+    lookupCustomerByEmail(email.trim().toLowerCase());
+  };
+
+  async function handleQr(raw){
+    // Expect QR payload to be a short token; validate server-side via edge function
+    currentToken = raw;
+    try{
+      const { data, error } = await sb.functions.invoke("validate-loyalty-qr", { body:{ token: raw } });
+      if(error || data?.error){ setErr($("#scanErr"), (data?.error)||error.message||"Invalid QR."); return; }
+      currentCustomer = data.customer;
+      renderResult();
+    }catch(e){ setErr($("#scanErr"), "Validation failed: "+(e.message||e)); }
+  }
+  async function lookupCustomerByEmail(email){
+    const { data, error } = await sb.from("customers").select("*").eq("email", email).maybeSingle();
+    if(error || !data){ setErr($("#scanErr"), "Customer not found."); return; }
+    currentCustomer = { id:data.id, full_name:data.full_name||data.name||"", email:data.email, points:data.points||0 };
+    currentToken = null;
+    renderResult();
+  }
+  function renderResult(){
+    show($("#scanResultCard"));
+    $("#scanResult").innerHTML = `
+      <div class="kv"><span class="k">Name</span><span>${esc(currentCustomer.full_name||"—")}</span></div>
+      <div class="kv"><span class="k">Email</span><span>${esc(currentCustomer.email||"—")}</span></div>
+      <div class="kv"><span class="k">Points</span><span><b>${currentCustomer.points??0}</b></span></div>`;
+  }
+  $("#txType").onchange = () => {
+    const isRedeem = $("#txType").value === "redeem";
+    $("#txAmountLabel").textContent = isRedeem ? "Points to redeem" : "Purchase amount (₱)";
+  };
+  $("#btnSubmitTx").onclick = async () => {
+    setErr($("#txErr"),"");
+    if(!currentCustomer){ setErr($("#txErr"),"Scan a customer first."); return; }
+    const type = $("#txType").value;
+    const amount = Number($("#txAmount").value||0);
+    if(!(amount > 0)){ setErr($("#txErr"),"Enter an amount."); return; }
+    $("#btnSubmitTx").disabled=true; $("#btnSubmitTx").innerHTML=`<span class="spinner"></span>Submitting…`;
+    const { data, error } = await sb.functions.invoke("process-transaction", {
+      body: {
+        customer_id: currentCustomer.id,
+        type,                       // "earn" | "redeem"
+        amount,                     // peso for earn, points for redeem
+        note: $("#txNote").value || null,
+        qr_token: currentToken      // null if manual
+      }
+    });
+    $("#btnSubmitTx").disabled=false; $("#btnSubmitTx").textContent="Submit";
+    if(error || data?.error){ setErr($("#txErr"), (data?.error)||error.message||"Failed."); return; }
+    toast(`Done. ${type==="earn"?"+":""}${data.points||0} pts.`, "ok");
+    currentCustomer.points = data.new_points ?? currentCustomer.points;
+    renderResult();
+    $("#txAmount").value=""; $("#txNote").value="";
+  };
+}
+
+/* =========================================================================
+   CUSTOMERS TABLE
+   ========================================================================= */
+async function renderCustomers(c){
+  const pageSize = 50;
+  const from = state.customersPage * pageSize;
+  const to = from + pageSize - 1;
+  let q = sb.from("customers").select("*", { count:"exact" }).order("created_at",{ascending:false}).range(from,to);
+  if(state.customersSearch){
+    const s = `%${state.customersSearch}%`;
+    q = q.or(`email.ilike.${s},full_name.ilike.${s}`);
+  }
+  const { data, count, error } = await q;
+  if(error){ c.innerHTML = `<p class="err-text">${esc(error.message)}</p>`; return; }
+  state.customersRows = data||[];
+  state.customersTotal = count||0;
+
+  c.innerHTML = `
+    <div class="flex-between" style="margin-bottom:14px">
+      <h1 style="margin:0;font-size:20px">Customers <span class="muted" style="font-size:14px">(${state.customersTotal})</span></h1>
+      <div class="row">
+        <input class="input" id="custSearch" placeholder="Search name or email" value="${esc(state.customersSearch)}" style="width:240px" />
+        ${isAdmin()?`<button class="btn secondary" id="btnExportCustomers">Export CSV</button>`:""}
+      </div>
+    </div>
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px">
+        <div class="muted" id="selCount">${state.customersSelected.size} selected</div>
+        <div class="row">
+          <button class="btn small ghost" id="btnSelectAll">Select all on page</button>
+          <button class="btn small ghost" id="btnClearSel">Clear</button>
+          ${isAdmin()?`
+            <button class="btn small secondary" id="btnNotifySel">Notify selected</button>
+            <button class="btn small secondary" id="btnEmailSel">Email selected</button>
+          `:""}
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th style="width:36px"><input type="checkbox" id="chkAll" /></th>
+          <th>Name</th><th>Email</th><th>Points</th><th>Status</th><th>Joined</th><th></th>
+        </tr></thead>
+        <tbody>${
+          state.customersRows.map(r=>`
+            <tr class="rowhover" data-id="${r.id}">
+              <td><input type="checkbox" class="rowChk" data-id="${r.id}" ${state.customersSelected.has(r.id)?"checked":""}/></td>
+              <td>${esc(r.full_name||r.name||"—")}</td>
+              <td>${esc(r.email||"")}</td>
+              <td><b>${r.points??0}</b></td>
+              <td>${r.blocked_at?`<span class="pill err">blocked</span>`:`<span class="pill ok">active</span>`}</td>
+              <td class="muted">${fmtShort(r.created_at)}</td>
+              <td><button class="btn small ghost" data-open="${r.id}">Open</button></td>
+            </tr>`).join("") || `<tr><td colspan="7" class="muted">No customers.</td></tr>`
+        }</tbody>
+      </table></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small ghost" id="btnPrevPage" ${state.customersPage<=0?"disabled":""}>← Prev</button>
+        <div class="spacer"></div>
+        <div class="muted">Page ${state.customersPage+1}</div>
+        <div class="spacer"></div>
+        <button class="btn small ghost" id="btnNextPage" ${(from+pageSize)>=state.customersTotal?"disabled":""}>Next →</button>
+      </div>
+    </div>
+  `;
+
+  $("#custSearch").oninput = (e)=>{
+    state.customersSearch = e.target.value.trim();
+    state.customersPage = 0;
+    clearTimeout(state._searchT);
+    state._searchT = setTimeout(()=>go("customers"), 300);
+  };
+  $("#btnPrevPage").onclick = ()=>{ state.customersPage=Math.max(0,state.customersPage-1); go("customers"); };
+  $("#btnNextPage").onclick = ()=>{ state.customersPage++; go("customers"); };
+  $("#chkAll").onchange = (e)=>{
+    state.customersRows.forEach(r=>{ e.target.checked ? state.customersSelected.add(r.id) : state.customersSelected.delete(r.id); });
+    go("customers");
+  };
+  $$(".rowChk").forEach(chk=>{
+    chk.onchange = ()=>{
+      if(chk.checked) state.customersSelected.add(chk.dataset.id);
+      else state.customersSelected.delete(chk.dataset.id);
+      $("#selCount").textContent = `${state.customersSelected.size} selected`;
+    };
+  });
+  $("#btnSelectAll").onclick = ()=>{ state.customersRows.forEach(r=>state.customersSelected.add(r.id)); go("customers"); };
+  $("#btnClearSel").onclick = ()=>{ state.customersSelected.clear(); go("customers"); };
+  $$("[data-open]").forEach(b=>{
+    b.onclick = ()=> openCustomerDetail(b.dataset.open);
+  });
+  if(isAdmin()){
+    $("#btnExportCustomers").onclick = ()=>{
+      const rows = [["name","email","points","blocked","joined"]].concat(
+        state.customersRows.map(r=>[r.full_name||r.name||"", r.email||"", r.points??0, r.blocked_at?"yes":"no", r.created_at||""])
+      );
+      downloadCSV("perkpulse-customers.csv", rows);
+    };
+    $("#btnNotifySel").onclick = ()=>{
+      if(!state.customersSelected.size) return toast("Select customers first.","error");
+      go("notify").then(()=>{ /* prefill via state */ });
+    };
+    $("#btnEmailSel").onclick = ()=>{
+      if(!state.customersSelected.size) return toast("Select customers first.","error");
+      go("emailblast");
+    };
+  }
+}
+
+async function openCustomerDetail(id){
+  const { data, error } = await sb.from("customers").select("*").eq("id", id).maybeSingle();
+  if(error || !data) return toast("Could not load customer.","error");
+  const { data: txs } = await sb.from("loyalty_transactions").select("*").eq("customer_id", id).order("created_at",{ascending:false}).limit(20);
+
+  openModal(`
+    <div class="flex-between"><h2 style="margin:0">${esc(data.full_name||data.name||"Customer")}</h2>
+      <button class="btn small ghost" id="mClose">Close</button></div>
+    <div class="kv"><span class="k">Email</span><span>${esc(data.email||"")}</span></div>
+    <div class="kv"><span class="k">Points</span><span><b>${data.points??0}</b></span></div>
+    <div class="kv"><span class="k">Phone</span><span>${esc(data.phone||"—")}</span></div>
+    <div class="kv"><span class="k">Birthday</span><span>${esc(data.birthday||"—")}</span></div>
+    <div class="kv"><span class="k">Status</span><span>${data.blocked_at?`<span class="pill err">blocked</span>`:`<span class="pill ok">active</span>`}</span></div>
+    <div class="kv"><span class="k">Marketing emails</span><span>${data.marketing_email_consent?"yes":"no"}</span></div>
+    <div class="kv"><span class="k">Push</span><span>${data.push_consent?"yes":"no"}</span></div>
+
+    <div class="section-title">Adjust points (admin only)</div>
+    ${isAdmin()?`
+      <div class="row wrap">
+        <input class="input" id="adjPts" type="number" placeholder="e.g. -10 or 20" style="width:140px" />
+        <input class="input" id="adjNote" placeholder="Reason / note" style="flex:1" />
+        <button class="btn small" id="btnAdjust">Apply</button>
+      </div>
+    `:`<p class="muted">Cashier cannot adjust points.</p>`}
+
+    <div class="section-title">Account actions</div>
+    <div class="row wrap">
+      ${isAdmin()?`
+        <button class="btn small ${data.blocked_at?"":"danger"}" id="btnToggleBlock">${data.blocked_at?"Unblock":"Block"}</button>
+        <button class="btn small secondary" id="btnChangeCustEmail">Change customer email</button>
+      `:""}
+    </div>
+
+    <div class="section-title">Recent transactions</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>When</th><th>Points</th><th>Type</th><th>Note</th></tr></thead>
+      <tbody>${(txs||[]).map(t=>`<tr><td>${fmtShort(t.created_at)}</td><td>${t.points>=0?"+":""}${t.points}</td><td>${esc(t.kind||"")}</td><td class="muted">${esc(t.note||"")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No transactions.</td></tr>`}</tbody>
+    </table></div>
+  `);
+
+  $("#mClose").onclick = closeModal;
+  if(isAdmin()){
+    $("#btnAdjust").onclick = async ()=>{
+      const pts = Number($("#adjPts").value||0);
+      if(!pts) return toast("Enter a non-zero adjustment.","error");
+      const { data:res, error } = await sb.functions.invoke("adjust-points", { body:{
+        customer_id: id, points: pts, note: $("#adjNote").value||"manual adjust"
+      }});
+      if(error || res?.error) return toast((res?.error)||error.message||"Failed.","error");
+      toast("Adjusted.","ok"); closeModal(); go("customers");
+    };
+    $("#btnToggleBlock").onclick = async ()=>{
+      const { data:res, error } = await sb.functions.invoke("block-customer", { body:{ customer_id:id, block: !data.blocked_at } });
+      if(error || res?.error) return toast((res?.error)||error.message||"Failed.","error");
+      toast(data.blocked_at?"Unblocked.":"Blocked.","ok"); closeModal(); go("customers");
+    };
+    $("#btnChangeCustEmail").onclick = ()=>{
+      const newEmail = prompt("New email for this customer:");
+      if(!newEmail) return;
+      sb.functions.invoke("admin-change-customer-email", { body:{ customer_id:id, new_email:newEmail.trim().toLowerCase() } })
+        .then(({error,data})=>{
+          if(error || data?.error) return toast((data?.error)||error.message||"Failed.","error");
+          toast("Email changed.","ok"); closeModal(); go("customers");
+        });
+    };
+  }
+}
+
+/* =========================================================================
+   PROMOS
+   ========================================================================= */
+async function renderPromos(c){
+  const { data } = await sb.from("promos").select("*").order("created_at",{ascending:false});
+  c.innerHTML = `
+    <div class="flex-between" style="margin-bottom:14px">
+      <h1 style="margin:0;font-size:20px">Promos</h1>
+      <button class="btn" id="btnNewPromo">New promo</button>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Title</th><th>Type</th><th>Value</th><th>Code</th><th>Visibility</th><th>Active</th><th></th></tr></thead>
+        <tbody>${(data||[]).map(p=>`
+          <tr class="rowhover">
+            <td>${esc(p.title)}</td>
+            <td>${esc(p.type||"")}</td>
+            <td>${p.value!=null?esc(String(p.value)):"—"}</td>
+            <td><code>${esc(p.code||"")}</code></td>
+            <td><span class="pill ${p.visibility==="Public"?"public":"members"}">${esc(p.visibility||"Public")}</span></td>
+            <td>${p.active?`<span class="pill ok">on</span>`:`<span class="pill">off</span>`}</td>
+            <td><button class="btn small ghost" data-edit="${p.id}">Edit</button></td>
+          </tr>`).join("") || `<tr><td colspan="7" class="muted">No promos.</td></tr>`}</tbody>
+      </table></div>
+    </div>
+  `;
+  $("#btnNewPromo").onclick = ()=> promoEditor(null);
+  $$("[data-edit]").forEach(b=>b.onclick=()=> promoEditor((data||[]).find(p=>p.id===b.dataset.edit)));
+}
+async function promoEditor(promo){
+  const p = promo || {};
+  openModal(`
+    <div class="flex-between"><h2 style="margin:0">${promo?"Edit":"New"} promo</h2><button class="btn small ghost" id="mClose">Close</button></div>
+    <label class="field"><span>Title *</span><input class="input" id="pTitle" value="${esc(p.title||"")}"/></label>
+    <label class="field"><span>Description</span><textarea class="input" id="pDesc" rows="3">${esc(p.description||"")}</textarea></label>
+    <div class="row wrap">
+      <label class="field" style="flex:1"><span>Type</span>
+        <select class="input" id="pType">
+          ${["percent","fixed","freebie","other"].map(t=>`<option value="${t}" ${p.type===t?"selected":""}>${t}</option>`).join("")}
+        </select></label>
+      <label class="field" style="flex:1"><span>Value</span><input class="input" id="pValue" value="${esc(p.value??"")}"/></label>
+      <label class="field" style="flex:1"><span>Code</span><input class="input" id="pCode" value="${esc(p.code||"")}"/></label>
+    </div>
+    <div class="row wrap">
+      <label class="field" style="flex:1"><span>Min purchase (₱)</span><input class="input" id="pMin" type="number" value="${p.min_purchase??""}"/></label>
+      <label class="field" style="flex:1"><span>Starts</span><input class="input" id="pStart" type="date" value="${p.starts_at?p.starts_at.slice(0,10):""}"/></label>
+      <label class="field" style="flex:1"><span>Ends</span><input class="input" id="pEnd" type="date" value="${p.ends_at?p.ends_at.slice(0,10):""}"/></label>
+    </div>
+    <label class="field"><span>Visibility</span>
+      <select class="input" id="pVis">
+        <option value="Public" ${p.visibility!=="Members only"?"selected":""}>Public</option>
+        <option value="Members only" ${p.visibility==="Members only"?"selected":""}>Members only</option>
+      </select></label>
+    <div class="checkbox-row"><input type="checkbox" id="pActive" ${p.active!==false?"checked":""}/><label for="pActive">Active</label></div>
+    <button class="btn full" id="btnSavePromo">Save</button>
+    <p class="err-text hidden" id="pErr"></p>
+    ${promo?`<button class="btn danger full" id="btnDelPromo" style="margin-top:8px">Delete</button>`:""}
+  `);
+  $("#mClose").onclick = closeModal;
+  $("#btnSavePromo").onclick = async ()=>{
+    setErr($("#pErr"),"");
+    const row = {
+      title: $("#pTitle").value.trim(),
+      description: $("#pDesc").value.trim() || null,
+      type: $("#pType").value,
+      value: $("#pValue").value.trim() || null,
+      code: $("#pCode").value.trim() || null,
+      min_purchase: $("#pMin").value ? Number($("#pMin").value) : null,
+      starts_at: $("#pStart").value || null,
+      ends_at: $("#pEnd").value || null,
+      visibility: $("#pVis").value,
+      active: $("#pActive").checked
+    };
+    if(!row.title){ setErr($("#pErr"),"Title is required."); return; }
+    const { error } = promo
+      ? await sb.from("promos").update(row).eq("id", promo.id)
+      : await sb.from("promos").insert(row);
+    if(error){ setErr($("#pErr"), error.message); return; }
+    await audit("promo_save", { id: promo?.id||null, title: row.title });
+    toast("Saved.","ok"); closeModal(); go("promos");
+  };
+  if(promo){
+    $("#btnDelPromo").onclick = async ()=>{
+      if(!confirm("Delete this promo?")) return;
+      const { error } = await sb.from("promos").delete().eq("id", promo.id);
+      if(error) return setErr($("#pErr"), error.message);
+      toast("Deleted.","ok"); closeModal(); go("promos");
+    };
+  }
+}
+
+/* =========================================================================
+   ANNOUNCEMENTS
+   ========================================================================= */
+async function renderAnnouncements(c){
+  const { data } = await sb.from("announcements").select("*").order("created_at",{ascending:false});
+  c.innerHTML = `
+    <div class="flex-between" style="margin-bottom:14px">
+      <h1 style="margin:0;font-size:20px">Announcements</h1>
+      <button class="btn" id="btnNewAnn">New announcement</button>
+    </div>
+    <div class="card">
+      ${(data||[]).map(a=>`
+        <div class="list-item">
+          <div class="flex-between">
+            <b>${esc(a.title)}</b>
+            <div class="row">
+              <span class="pill ${a.visibility==="Public"?"public":"members"}">${esc(a.visibility||"Public")}</span>
+              ${a.active?`<span class="pill ok">active</span>`:`<span class="pill">off</span>`}
+              <button class="btn small ghost" data-edit="${a.id}">Edit</button>
+            </div>
+          </div>
+          ${a.body?`<p class="muted" style="margin:6px 0 0">${esc(a.body)}</p>`:""}
+          ${a.image_url?`<img class="img-thumb" src="${esc(a.image_url)}" alt=""/>`:""}
+        </div>`).join("") || `<p class="muted">No announcements.</p>`}
+    </div>`;
+  $("#btnNewAnn").onclick = ()=> annEditor(null);
+  $$("[data-edit]").forEach(b=>b.onclick=()=> annEditor((data||[]).find(a=>a.id===b.dataset.edit)));
+}
+async function annEditor(a0){
+  const a = a0 || {};
+  openModal(`
+    <div class="flex-between"><h2 style="margin:0">${a0?"Edit":"New"} announcement</h2><button class="btn small ghost" id="mClose">Close</button></div>
+    <label class="field"><span>Title *</span><input class="input" id="aTitle" value="${esc(a.title||"")}"/></label>
+    <label class="field"><span>Body</span><textarea class="input" id="aBody" rows="4">${esc(a.body||"")}</textarea></label>
+    <label class="field"><span>Image URL (optional)</span><input class="input" id="aImg" value="${esc(a.image_url||"")}"/></label>
+    <div class="row wrap">
+      <label class="field" style="flex:1"><span>Visibility</span>
+        <select class="input" id="aVis">
+          <option value="Public" ${a.visibility!=="Members only"?"selected":""}>Public</option>
+          <option value="Members only" ${a.visibility==="Members only"?"selected":""}>Members only</option>
+        </select></label>
+      <label class="field" style="flex:1"><span>Expires</span><input class="input" id="aExp" type="date" value="${a.expires_at?a.expires_at.slice(0,10):""}"/></label>
+    </div>
+    <div class="checkbox-row"><input type="checkbox" id="aActive" ${a.active!==false?"checked":""}/><label for="aActive">Active</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="aNotifyNow"/><label for="aNotifyNow">Send push notification now (admin)</label></div>
+    <button class="btn full" id="btnSaveAnn">Save</button>
+    <p class="err-text hidden" id="aErr"></p>
+    ${a0?`<button class="btn danger full" id="btnDelAnn" style="margin-top:8px">Delete</button>`:""}
+  `);
+  $("#mClose").onclick = closeModal;
+  $("#btnSaveAnn").onclick = async ()=>{
+    setErr($("#aErr"),"");
+    const row = {
+      title: $("#aTitle").value.trim(),
+      body: $("#aBody").value.trim() || null,
+      image_url: $("#aImg").value.trim() || null,
+      visibility: $("#aVis").value,
+      expires_at: $("#aExp").value || null,
+      active: $("#aActive").checked
+    };
+    if(!row.title) return setErr($("#aErr"),"Title required.");
+    const { data: saved, error } = a0
+      ? await sb.from("announcements").update(row).eq("id",a0.id).select().maybeSingle()
+      : await sb.from("announcements").insert(row).select().maybeSingle();
+    if(error) return setErr($("#aErr"), error.message);
+    await audit("announcement_save",{id:saved?.id||null,title:row.title});
+    if($("#aNotifyNow").checked && saved){
+      await sendPush({ title: row.title, body: row.body||"", audience:"All", source:"announcement", source_id:saved.id });
+    }
+    toast("Saved.","ok"); closeModal(); go("announcements");
+  };
+  if(a0){
+    $("#btnDelAnn").onclick = async ()=>{
+      if(!confirm("Delete announcement?")) return;
+      const { error } = await sb.from("announcements").delete().eq("id",a0.id);
+      if(error) return setErr($("#aErr"), error.message);
+      toast("Deleted.","ok"); closeModal(); go("announcements");
+    };
+  }
+}
+
+/* =========================================================================
+   NOTIFY (PUSH)
+   ========================================================================= */
+async function sendPush({ title, body, link, audience, customerIds, source, source_id }){
+  const { data, error } = await sb.functions.invoke("send-push", {
+    body: { title, body, link: link||null, audience, customer_ids: customerIds||null, source, source_id }
+  });
+  if(error || data?.error) throw new Error((data?.error)||error?.message||"Push failed.");
+  return data;
+}
+async function renderNotify(c){
+  const presetIds = state.customersSelected.size ? [...state.customersSelected] : null;
+  c.innerHTML = `
+    <h1 style="margin:0 0 14px;font-size:20px">Notify (push)</h1>
+    <div class="card">
+      <label class="field"><span>Title</span><input class="input" id="nTitle" maxlength="80"/></label>
+      <label class="field"><span>Body</span><textarea class="input" id="nBody" rows="3" maxlength="240"></textarea></label>
+      <label class="field"><span>Link (optional)</span><input class="input" id="nLink" placeholder="https://..."/></label>
+      <label class="field"><span>Audience</span>
+        <select class="input" id="nAud">
+          <option value="All">All customers</option>
+          <option value="Selected" ${presetIds?"selected":""}>Selected (${presetIds?presetIds.length:0})</option>
+        </select></label>
+      <button class="btn full" id="btnSendPush">Send push</button>
+      <p class="err-text hidden" id="nErr"></p>
+      <p class="muted" style="margin-top:8px">Every push is also saved in the customer's in-app inbox.</p>
+    </div>
+  `;
+  $("#btnSendPush").onclick = async ()=>{
+    setErr($("#nErr"),"");
+    const title = $("#nTitle").value.trim();
+    if(!title) return setErr($("#nErr"),"Title required.");
+    const audience = $("#nAud").value;
+    if(audience==="Selected" && !(presetIds&&presetIds.length)) return setErr($("#nErr"),"No customers selected.");
+    $("#btnSendPush").disabled=true; $("#btnSendPush").innerHTML=`<span class="spinner"></span>Sending…`;
+    try{
+      const res = await sendPush({
+        title, body: $("#nBody").value.trim(), link: $("#nLink").value.trim()||null,
+        audience, customerIds: audience==="Selected"?presetIds:null, source:"manual"
+      });
+      toast(`Sent to ${res.sent??"?"} device(s).`,"ok");
+    }catch(e){ setErr($("#nErr"), e.message||"Failed."); }
+    finally{ $("#btnSendPush").disabled=false; $("#btnSendPush").textContent="Send push"; }
+  };
+}
+
+/* =========================================================================
+   EMAIL BLAST
+   ========================================================================= */
+async function renderEmailBlast(c){
+  const presetIds = state.customersSelected.size ? [...state.customersSelected] : null;
+  const cap = state.settings?.email_daily_cap ?? 200;
+  c.innerHTML = `
+    <h1 style="margin:0 0 14px;font-size:20px">Email blast</h1>
+    <div class="card">
+      <p class="muted">Daily cap: <b>${cap}</b> emails (leaves room for OTP). Marketing consent + unsubscribe required — handled server-side.</p>
+      <label class="field"><span>Subject</span><input class="input" id="eSubject" maxlength="120"/></label>
+      <label class="field"><span>Body (rich text → HTML)</span><textarea class="input code-area" id="eBody" placeholder="<h2>Hello!</h2><p>...</p>"></textarea></label>
+      <label class="field"><span>Attachment / file link (optional)</span><input class="input" id="eFile" placeholder="https://..."/></label>
+      <label class="field"><span>Audience</span>
+        <select class="input" id="eAud">
+          <option value="All">All (consented)</option>
+          <option value="Selected" ${presetIds?"selected":""}>Selected (${presetIds?presetIds.length:0})</option>
+        </select></label>
+      <div class="row wrap">
+        <button class="btn secondary" id="btnTestEmail">Send test to me</button>
+        <div class="spacer"></div>
+        <button class="btn" id="btnSendBlast">Send blast</button>
+      </div>
+      <p class="err-text hidden" id="eErr"></p>
+      <p class="muted" style="margin-top:8px">Unsubscribe link is injected automatically. Remaining recipients roll to the next day.</p>
+    </div>
+  `;
+  function payload(){
+    return {
+      subject: $("#eSubject").value.trim(),
+      html: $("#eBody").value,
+      file_url: $("#eFile").value.trim()||null,
+      audience: $("#eAud").value,
+      customer_ids: $("#eAud").value==="Selected" ? presetIds : null
+    };
+  }
+  $("#btnTestEmail").onclick = async ()=>{
+    setErr($("#eErr"),"");
+    const p = payload(); if(!p.subject){ setErr($("#eErr"),"Subject required."); return; }
+    const { data, error } = await sb.functions.invoke("send-email-blast", { body: { ...p, test_only:true, to: state.session.user.email } });
+    if(error || data?.error){ setErr($("#eErr"), (data?.error)||error.message||"Failed."); return; }
+    toast("Test email sent.","ok");
+  };
+  $("#btnSendBlast").onclick = async ()=>{
+    setErr($("#eErr"),"");
+    const p = payload();
+    if(!p.subject){ setErr($("#eErr"),"Subject required."); return; }
+    if(p.audience==="Selected" && !(presetIds&&presetIds.length)){ setErr($("#eErr"),"No customers selected."); return; }
+    if(!confirm("Send this email blast now?")) return;
+    $("#btnSendBlast").disabled=true; $("#btnSendBlast").innerHTML=`<span class="spinner"></span>Sending…`;
+    const { data, error } = await sb.functions.invoke("send-email-blast", { body: { ...p, test_only:false } });
+    $("#btnSendBlast").disabled=false; $("#btnSendBlast").textContent="Send blast";
+    if(error || data?.error){ setErr($("#eErr"), (data?.error)||error.message||"Failed."); return; }
+    toast(`Queued ${data.queued??"?"}, sent ${data.sent??0}.`,"ok");
+    await audit("email_blast",{subject:p.subject,audience:p.audience,queued:data.queued});
+  };
+}
+
+/* =========================================================================
+   FORM BUILDER
+   ========================================================================= */
+async function renderFormBuilder(c){
+  await loadFormFields();
+  c.innerHTML = `
+    <div class="flex-between" style="margin-bottom:14px">
+      <h1 style="margin:0;font-size:20px">Form builder</h1>
+      <button class="btn" id="btnAddField">Add field</button>
+    </div>
+    <div class="card">
+      <div class="muted" style="margin-bottom:8px">Email is always present and cannot be removed.</div>
+      <div class="field-row" style="font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase">
+        <div>Label</div><div>Type</div><div>Order</div><div>Required</div><div>Actions</div>
+      </div>
+      ${state.formFields.map(f=>`
+        <div class="field-row" data-fid="${f.id}">
+          <div>${esc(f.label||f.key)} ${f.verify?"<span class='tag'>verify</span>":""}</div>
+          <div>${esc(f.type)}</div>
+          <div>${f.sort_order??0}</div>
+          <div>${f.required?"yes":"no"}</div>
+          <div class="row">
+            <button class="btn small ghost" data-edit="${f.id}">Edit</button>
+            <button class="btn small ghost" data-up="${f.id}">↑</button>
+            <button class="btn small ghost" data-down="${f.id}">↓</button>
+            <button class="btn small danger" data-del="${f.id}">Delete</button>
+          </div>
+        </div>`).join("")}
+    </div>`;
+  $("#btnAddField").onclick = ()=> fieldEditor(null);
+  $$("[data-edit]").forEach(b=>b.onclick=()=> fieldEditor(state.formFields.find(f=>f.id===b.dataset.edit)));
+  $$("[data-del]").forEach(b=>b.onclick=()=> deleteField(state.formFields.find(f=>f.id===b.dataset.del)));
+  $$("[data-up]").forEach(b=>b.onclick=()=> moveField(b.dataset.up,-1));
+  $$("[data-down]").forEach(b=>b.onclick=()=> moveField(b.dataset.down,1));
+}
+async function moveField(id, dir){
+  const idx = state.formFields.findIndex(f=>f.id===id);
+  const j = idx+dir;
+  if(idx<0 || j<0 || j>=state.formFields.length) return;
+  const a = state.formFields[idx], b = state.formFields[j];
+  await sb.from("form_fields").update({ sort_order: b.sort_order }).eq("id", a.id);
+  await sb.from("form_fields").update({ sort_order: a.sort_order }).eq("id", b.id);
+  go("forms");
+}
+async function deleteField(f){
+  if(f.key==="email") return toast("Email cannot be deleted.","error");
+  const hasAnswers = confirm("Delete this field? If any customer has an answer, it will only be disabled, not removed.\n\nOK = delete/disable, Cancel = abort.");
+  if(!hasAnswers) return;
+  const { error } = await sb.rpc("delete_form_field", { p_id: f.id });
+  // fallback if no RPC: disable
+  if(error){
+    const { error: e2 } = await sb.from("form_fields").update({ enabled:false }).eq("id", f.id);
+    if(e2) return toast(e2.message,"error");
+  }
+  toast("Removed/disabled.","ok"); go("forms");
+}
+async function fieldEditor(f0){
+  const f = f0 || { type:"text", required:false, enabled:true, sort_order:(state.formFields.at(-1)?.sort_order||0)+1, verify:false, options:[] };
+  openModal(`
+    <div class="flex-between"><h2 style="margin:0">${f0?"Edit":"New"} field</h2><button class="btn small ghost" id="mClose">Close</button></div>
+    <label class="field"><span>Label *</span><input class="input" id="fLabel" value="${esc(f.label||"")}"/></label>
+    <label class="field"><span>Key (auto from label if empty)</span><input class="input" id="fKey" value="${esc(f.key||"")}" ${f0&&f.key==="email"?"disabled":""}/></label>
+    <div class="row wrap">
+      <label class="field" style="flex:1"><span>Type</span>
+        <select class="input" id="fType">
+          ${["text","textarea","number","phone","date","dropdown"].map(t=>`<option ${f.type===t?"selected":""}>${t}</option>`).join("")}
+        </select></label>
+      <label class="field" style="flex:1"><span>Order</span><input class="input" id="fOrder" type="number" value="${f.sort_order??0}"/></label>
+    </div>
+    <label class="field"><span>Options (dropdown only, one per line)</span>
+      <textarea class="input" id="fOptions" rows="3">${esc(Array.isArray(f.options)?f.options.join("\n"):(f.options||""))}</textarea></label>
+    <div class="checkbox-row"><input type="checkbox" id="fReq" ${f.required?"checked":""}/><label for="fReq">Required</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="fEnabled" ${f.enabled!==false?"checked":""}/><label for="fEnabled">Enabled</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="fVerify" ${f.verify?"checked":""}/><label for="fVerify">Use for email-change verification</label></div>
+    <button class="btn full" id="btnSaveField">Save</button>
+    <p class="err-text hidden" id="fErr"></p>
+  `);
+  $("#mClose").onclick = closeModal;
+  $("#btnSaveField").onclick = async ()=>{
+    setErr($("#fErr"),"");
+    const label = $("#fLabel").value.trim();
+    if(!label) return setErr($("#fErr"),"Label required.");
+    const key = ($("#fKey").value.trim() || label.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,""));
+    const row = {
+      label, key,
+      type: $("#fType").value,
+      sort_order: Number($("#fOrder").value||0),
+      required: $("#fReq").checked,
+      enabled: $("#fEnabled").checked,
+      verify: $("#fVerify").checked,
+      options: $("#fType").value==="dropdown" ? $("#fOptions").value.split("\n").map(s=>s.trim()).filter(Boolean) : []
+    };
+    if(key==="email"){ row.enabled = true; row.required = true; }
+    const { error } = f0 ? await sb.from("form_fields").update(row).eq("id",f0.id) : await sb.from("form_fields").insert(row);
+    if(error) return setErr($("#fErr"), error.message);
+    toast("Saved.","ok"); closeModal(); go("forms");
+  };
+}
+
+/* =========================================================================
+   LEGAL EDITOR
+   ========================================================================= */
+async function renderLegal(c){
+  const { data } = await sb.from("legal_documents").select("*").order("created_at",{ascending:false});
+  const terms = (data||[]).filter(d=>d.doc_type==="terms");
+  const privacy = (data||[]).filter(d=>d.doc_type==="privacy");
+  c.innerHTML = `
+    <h1 style="margin:0 0 14px;font-size:20px">Terms & Privacy</h1>
+    <div class="card">
+      <div class="row wrap">
+        <button class="btn" data-edit-doc="terms">Edit Terms</button>
+        <button class="btn secondary" data-edit-doc="privacy">Edit Privacy Policy</button>
+      </div>
+      <div class="section-title">Terms versions</div>
+      ${terms.map(d=>`<div class="list-item flex-between"><span>v${esc(d.version)} ${d.is_current?`<span class="pill ok">current</span>`:""}</span><span class="muted">${fmtShort(d.created_at)}</span></div>`).join("") || `<p class="muted">No versions.</p>`}
+      <div class="section-title">Privacy versions</div>
+      ${privacy.map(d=>`<div class="list-item flex-between"><span>v${esc(d.version)} ${d.is_current?`<span class="pill ok">current</span>`:""}</span><span class="muted">${fmtShort(d.created_at)}</span></div>`).join("") || `<p class="muted">No versions.</p>`}
+    </div>`;
+  $$("[data-edit-doc]").forEach(b=>b.onclick=()=> legalEditor(b.dataset.editDoc));
+}
+async function legalEditor(docType){
+  const { data: cur } = await sb.from("legal_documents").select("*").eq("doc_type",docType).eq("is_current",true).maybeSingle();
+  openModal(`
+    <div class="flex-between"><h2 style="margin:0">Edit ${docType==="terms"?"Terms":"Privacy"}</h2><button class="btn small ghost" id="mClose">Close</button></div>
+    <p class="muted">Markdown supported. Saving creates a new version.</p>
+    <textarea class="input code-area" id="lContent" rows="14">${esc(cur?.content||"")}</textarea>
+    <div class="checkbox-row" style="margin-top:10px"><input type="checkbox" id="lReaccept"/><label for="lReaccept">Require everyone to accept again</label></div>
+    <button class="btn full" id="btnPublishLegal">Publish new version</button>
+    <p class="err-text hidden" id="lErr"></p>
+  `);
+  $("#mClose").onclick = closeModal;
+  $("#btnPublishLegal").onclick = async ()=>{
+    setErr($("#lErr"),"");
+    const content = $("#lContent").value;
+    if(!content.trim()) return setErr($("#lErr"),"Content cannot be empty.");
+    const { data, error } = await sb.functions.invoke("publish-legal", { body:{
+      doc_type: docType, content, requires_reaccept: $("#lReaccept").checked
+    }});
+    if(error || data?.error) return setErr($("#lErr"), (data?.error)||error.message||"Failed.");
+    toast(`Published v${data.version}.`,"ok"); closeModal(); go("legal");
+  };
+}
+
+/* =========================================================================
+   SETTINGS
+   ========================================================================= */
+async function renderSettings(c){
+  const s = state.settings || {};
+  c.innerHTML = `
+    <h1 style="margin:0 0 14px;font-size:20px">Settings</h1>
+    <div class="card">
+      <label class="field"><span>Shop name</span><input class="input" id="sShop" value="${esc(s.shop_name||"")}"/></label>
+      <label class="field"><span>Logo URL</span><input class="input" id="sLogo" value="${esc(s.logo_url||"")}"/></label>
+      <label class="field"><span>Points rule (₱ per point)</span><input class="input" id="sRule" type="number" value="${s.peso_per_point??100}"/></label>
+      <label class="field"><span>Email daily cap</span><input class="input" id="sCap" type="number" value="${s.email_daily_cap??200}"/></label>
+      <label class="field"><span>Verification questions required for email change</span><input class="input" id="sVerify" type="number" value="${s.verify_questions??2}"/></label>
+      <div class="checkbox-row"><input type="checkbox" id="sDupPhone" ${s.duplicate_phone_check?"checked":""}/><label for="sDupPhone">Prevent duplicate phone numbers</label></div>
+      <button class="btn full" id="btnSaveSettings">Save settings</button>
+      <p class="err-text hidden" id="sErr"></p>
+    </div>`;
+  $("#btnSaveSettings").onclick = async ()=>{
+    setErr($("#sErr"),"");
+    const row = {
+      id: 1,
+      shop_name: $("#sShop").value.trim(),
+      logo_url: $("#sLogo").value.trim()||null,
+      peso_per_point: Number($("#sRule").value||100),
+      email_daily_cap: Number($("#sCap").value||200),
+      verify_questions: Number($("#sVerify").value||2),
+      duplicate_phone_check: $("#sDupPhone").checked
+    };
+    const { error } = await sb.from("settings").upsert(row, { onConflict:"id" });
+    if(error) return setErr($("#sErr"), error.message);
+    await audit("settings_update", row);
+    state.settings = row;
+    toast("Saved.","ok"); go("settings");
+  };
+}
+
+/* =========================================================================
+   AUDIT LOG
+   ========================================================================= */
+async function renderAudit(c){
+  const { data } = await sb.from("audit_log").select("*").order("created_at",{ascending:false}).limit(100);
+  c.innerHTML = `
+    <h1 style="margin:0 0 14px;font-size:20px">Audit log (latest 100)</h1>
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>${(data||[]).map(a=>`
+          <tr><td>${fmtDate(a.created_at)}</td><td>${esc(a.actor_email||a.actor||"system")}</td>
+          <td>${esc(a.action||"")}</td><td class="muted" style="max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(JSON.stringify(a.details||a.meta||{}))}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No entries.</td></tr>`}</tbody>
+      </table></div>
+    </div>`;
+}
+
+async function audit(action, details){
+  // Best-effort; server usually writes authoritative audit entries.
+  try{ await sb.from("audit_log").insert({ action, details, actor_email: state.session?.user?.email||null }); }catch{}
+}
+
+/* =========================================================================
+   MODAL
+   ========================================================================= */
+function openModal(html){
+  const host = $("#modalHost");
+  host.innerHTML = `<div class="modal-back" id="modalBack"><div class="modal" id="modalBox">${html}</div></div>`;
+  $("#modalBack").onclick = e => { if(e.target.id==="modalBack") closeModal(); };
+  state.modalClose = closeModal;
+}
+function closeModal(){ const h=$("#modalHost"); h.innerHTML=""; state.modalClose=null; }
+
+/* =========================================================================
+   WIRING + BOOT
+   ========================================================================= */
+function wire(){
+  $("#btnLoginSend").onclick = sendLoginOtp;
+  $("#btnLoginVerify").onclick = verifyLoginOtp;
+  $("#btnLoginResend").onclick = resendLoginOtp;
+  $("#btnLoginBack").onclick = ()=>{ resetLoginUI(); };
+  $("#btnNoAccessLogout").onclick = doLogout;
+  $("#btnDrawer").onclick = openDrawer;
+  $("#loginOtp").addEventListener("keydown", e=>{ if(e.key==="Enter") verifyLoginOtp(); });
+
+  window.addEventListener("online", ()=>toast("Back online","ok"));
+  window.addEventListener("offline", ()=>toast("Offline","error"));
+}
+
+async function boot(){
+  wire();
+  await loadSettings();
+
+  const { data: { session } } = await sb.auth.getSession();
+  state.session = session;
+  if(session){
+    await afterLogin();
+  } else {
+    show($("#authRoot"));
+  }
+
+  sb.auth.onAuthStateChange(async (_e, s)=>{
+    state.session = s;
+    if(!s){ hide($("#appRoot")); show($("#authRoot")); show($("#viewLogin")); hide($("#viewNoAccess")); renderHeader(); }
+  });
+
+  if("serviceWorker" in navigator){
+    try{ await navigator.serviceWorker.register("/sw.js"); }catch{}
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
