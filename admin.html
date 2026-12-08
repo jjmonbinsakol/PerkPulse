@@ -171,8 +171,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 /* ---------------- CONFIG ---------------- */
-const SUPABASE_URL      = "https://YOUR-PROJECT.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+const SUPABASE_URL      = "https://ffnfsbflocwedtyqefvk.supabase.co"; 
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmbmZzYmZsb2N3ZWR0eXFlZnZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTM3MjUsImV4cCI6MjExMjI4OTcyNX0.mQoYRF4alLQf6D8XTt85jCiBFGsrs1s9DqNbL3OzmOQ";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
